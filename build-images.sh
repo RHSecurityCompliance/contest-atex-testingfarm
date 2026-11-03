@@ -84,13 +84,14 @@ if [[ $failed ]]; then
   exit 1
 fi
 
+# create the containers user (needed for libsubid lookup in Podman 6+)
+if ! id containers &>/dev/null; then
+  useradd --system --no-create-home --shell /usr/sbin/nologin containers
+fi
 # necessary for rootful --userns=auto
-if ! grep -q ^containers: /etc/subuid; then
-  echo "containers:2147483647:2147483648" >> /etc/subuid
-fi
-if ! grep -q ^containers: /etc/subgid; then
-  echo "containers:2147483647:2147483648" >> /etc/subgid
-fi
+sed -i '/^containers:/d' /etc/subuid /etc/subgid
+echo "containers:2147483647:2147483648" >> /etc/subuid
+echo "containers:2147483647:2147483648" >> /etc/subgid
 
 # needed because the default is extremely low (128) and shared across ALL
 # containers (children of the init user ns) - with one systemd taking up
