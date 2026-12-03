@@ -33,14 +33,9 @@ if os.environ.get("NO_EXCLUDES") == "1":
     test_excludes = None
 else:
     test_excludes = (
-        # can't run inside a container
-        "/hardening/image-builder",
-        "/hardening/container",
         "/host-os/",
         # doesn't make sense for upstream centos stream
         "/scanning/disa-alignment",
-        # works with un-namespaced kernel audit subsystem
-        "/scanning/audit-rules-syscalls-grouping",
     )
 
 # parse valid CentOS Streams from env variables
